@@ -1,7 +1,7 @@
 # FleetReliability
 
 **Predictive Maintenance & Condition-Based Monitoring (CBM) System for Heavy Industrial & Mining Equipment**  
-*Originally built as the Mid-Term Project for Machine Learning Zoomcamp (see the frozen submission at tag [`v1.0-zoomcamp-submission`](../../releases/tag/v1.0-zoomcamp-submission)).*
+*Originally built as the Mid-Term Project for Machine Learning Zoomcamp (see the frozen submission at tag [`v1.0-zoomcamp-submission`](../../releases/tag/v1.0-zoomcamp-submission)).* · [Versión en Español](README.es.md)
 
 > [!NOTE]
 > **Portfolio Scope & Design Context:** Because this repository started as a short, single-dataset course project, it deliberately prioritizes statistical rigor (leakage-free CV, probability calibration), physics-informed engineering, stochastic Monte Carlo cost optimization, and a lightweight Render deployment over a heavy production MLOps stack.
@@ -34,12 +34,12 @@ uv run uvicorn src.predict:app --host 0.0.0.0 --port 9696 --reload
 
 ## 1. Executive Summary & Business Problem
 
-Unplanned downtime in critical mining and industrial machinery (e.g., SAG mill pumps, crushers, haulage systems) leads to severe operational bottlenecks and financial losses exceeding tens of thousands of dollars per hour. However, relying on naive binary classification models (`0` vs `1` at an arbitrary `0.5` threshold) is operationally unfeasible in production environments, as false alarms can trigger costly, unnecessary shutdowns.
+Unplanned downtime in mining and industrial equipment (SAG mill pumps, crushers, haulage systems) costs over \$10,000/hr in critical bottlenecks. A binary classifier with a fixed `0.5` threshold triggers expensive false shutdowns.
 
-**FleetReliability** bridges the gap between statistical machine learning and real-world Asset Management (RCM / CBM):
+**FleetReliability** connects statistical failure prediction to Asset Management (RCM/CBM) in three steps:
 - **Physics-Informed Feature Engineering:** Incorporates thermodynamic and mechanical domain laws (mechanical power $P_{\text{mech}}$, thermal dissipation gradients $\Delta T$, and cumulative overstrain indices) derived from real-time sensor telemetry.
 - **Stochastic Cost Optimization (Monte Carlo Simulation):** Replaces static threshold rules with a Monte Carlo simulation of uncertain repair times ($\text{MTTR} \sim \text{LogNormal}$), asset criticality tiers ($L, M, H$), and non-destructive inspection costs ($C_{\text{FP}} \sim \text{Normal}$), minimizing both Expected Operational Loss and tail risk ($P_{90}$ Value-at-Risk).
-- **Multi-Threshold Operational Action Policy:** Exposes a calibrated continuous risk score via a **FastAPI** microservice that maps predictions into actionable maintenance tiers:
+- **Multi-Threshold Operational Action Policy:** Exposes a calibrated continuous risk score via a FastAPI microservice that maps predictions into actionable maintenance tiers:
   1. `NORMAL` ($p < \theta_1^*$): Standard continuous operation.
   2. `INSPECTION_REQUIRED` ($\theta_1^* \le p < \theta_2^*$): Triggers a low-cost preventive CBM work order (thermography/vibration check) at the next shift change.
   3. `CRITICAL_INTERVENTION` ($p \ge \theta_2^*$): Recommends immediate load derating and scheduled maintenance intervention.
@@ -72,9 +72,9 @@ fleet-reliability/
 
 ## 3. Environment Setup & Installation
 
-This project uses **Python 3.11** and **Astral `uv`** for lightning-fast, deterministic dependency management (with an exported `requirements.txt` for universal compatibility).
+This project uses Python 3.11 and Astral `uv` for deterministic dependency management, with an exported `requirements.txt` fallback.
 
-### Option A: Using `uv` (Recommended — 10x to 100x Faster)
+### Option A: Using `uv` (Recommended)
 ```bash
 # 1. Clone the repository
 git clone https://github.com/mpueblarivera/fleet-reliability.git
@@ -259,7 +259,7 @@ Evaluated across the 5 CV folds on the champion `RandomForestClassifier` (`scori
 | `process_temperature_k` | 0.0169 $\pm$ 0.0015 | 1.69% | 0.0038 $\pm$ 0.0051 | 0.40% |
 | `air_temperature_k` | 0.0165 $\pm$ 0.0019 | 1.65% | 0.0036 $\pm$ 0.0040 | 0.38% |
 
-Notice how `rotational_speed_rpm` and the three physics-derived features (`strain_index_min_nm`, `mechanical_power_kw`, `temperature_difference_k`) jointly contribute **85.94%** of total OOF Permutation Feature Importance (vs. **71.52%** in MDI), whereas collinear raw variables (`torque_nm`, `air_temperature_k`, `process_temperature_k`) drop sharply under out-of-fold permutation.
+`rotational_speed_rpm` and the three physics-derived features (`strain_index_min_nm`, `mechanical_power_kw`, `temperature_difference_k`) account for **85.94%** of total OOF Permutation Feature Importance (vs. **71.52%** in MDI), whereas collinear raw variables (`torque_nm`, `air_temperature_k`, `process_temperature_k`) drop sharply under out-of-fold permutation.
 
 ### 7.3 2D Joint Monte Carlo Cost Optimization (`M = 1,000`, `λ_risk = 0.15`)
 
@@ -268,7 +268,7 @@ Using `src.montecarlo.optimize_dual_thresholds_mc` on the isotonic-calibrated OO
 $$J(\theta_1, \theta_2) = \mathbb{E}[\text{Cost}(\theta_1, \theta_2)] + \lambda_{\text{risk}} \cdot \text{VaR}_{90}(\theta_1, \theta_2), \quad \lambda_{\text{risk}} = 0.15$$
 
 - **Joint 2D Optimal Thresholds:** `θ₁* = 0.0100` (`theta_warning`), `θ₂* = 0.7600` (`theta_critical`)
-- **Boundary & Optimism Caveat:** `θ₁* = 0.0100` lies at the lower edge of the Monte Carlo search grid (`[0.01, ...]`), reflecting the extreme cost asymmetry between a low-cost CBM inspection (`~$350`) and an unplanned critical failure. In addition, the reported `train_dev` CV/OOF threshold-dependent metrics (`F₂-Score` and policy cost) carry mild in-sample optimism because the dual thresholds are optimized on those same OOF predictions; unbiased evaluation is anchored on the locked `test_holdout` set ([Section 7.4](#74-single-final-evaluation-on-locked-holdout-test-2000-rows--artifact-export)).
+- **Boundary & Optimism Caveat:** `θ₁* = 0.0100` lies at the lower edge of the Monte Carlo search grid (`[0.01, ...]`), reflecting the extreme cost asymmetry between a low-cost CBM inspection (`~$350`) and an unplanned critical failure. In addition, the reported `train_dev` CV/OOF threshold-dependent metrics (`F₂-Score` and policy cost) carry mild in-sample optimism because the dual thresholds are optimized on those same OOF predictions; unbiased evaluation comes from the locked `test_holdout` set ([Section 7.4](#74-single-final-evaluation-on-locked-holdout-test-2000-rows--artifact-export)).
 - **Analytical Bayes Theoretical Reference:** `θ_Bayes = 0.0158` (`0.015801`)
 
 | Operational Policy (`train_dev`, `N = 8,000`) | `E[Cost]` (USD) | Cost Std (USD) | `P₁₀` Cost (USD) | `P₉₀` VaR (USD) | `P₉₅` Cost (USD) | Objective `J` (USD) | Savings vs. Static `0.50` | Savings vs. Reactive |
@@ -551,7 +551,7 @@ The inference microservice is containerized with a single-stage `python:3.11-sli
 
 ### 9.2 Three-Tier Reproduction Guide
 
-#### Level 1 — Zero-Install Cloud Verification
+#### Level 1: Zero-Install Cloud Verification
 Verify the live Render deployment directly from any terminal with `curl` and `jq` (no Python or Docker required):
 ```bash
 # Quick healthcheck
@@ -561,14 +561,14 @@ curl -s https://fleetreliability-ai.onrender.com/health | jq .
 bash scripts/test_e2e_cloud.sh https://fleetreliability-ai.onrender.com
 ```
 
-#### Level 2 — Local Containerized Execution (Docker)
+#### Level 2: Local Containerized Execution (Docker)
 Build and run the production image locally on port `9696`, then run the same E2E suite against `localhost`:
 ```bash
 docker compose up --build -d
 bash scripts/test_e2e_cloud.sh http://localhost:9696
 ```
 
-#### Level 3 — Local `uv` Environment & Shadow Mode Simulation
+#### Level 3: Local `uv` Environment & Shadow Mode Simulation
 Run the FastAPI service and the stochastic fleet simulator (`src/fleet_simulator.py`) against either the local server or the live cloud endpoint:
 ```bash
 # 1. Sync environment
