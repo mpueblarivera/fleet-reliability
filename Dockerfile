@@ -33,6 +33,7 @@ RUN uv sync --frozen --no-dev --no-install-project
 # Copy application source code and serialized model artifact
 COPY src/ ./src/
 COPY models/ ./models/
+COPY static/ ./static/
 
 # Ensure proper permissions for non-root execution
 RUN chown -R appuser:appgroup /app

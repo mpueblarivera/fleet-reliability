@@ -11,12 +11,14 @@ import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any, Literal
 
 import joblib
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Request, status
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, model_validator
 
 from src.constants import LOGGER_NAME, configure_logging
@@ -28,6 +30,7 @@ logger: logging.Logger = logging.getLogger(f"{LOGGER_NAME}.api")
 DEFAULT_MODEL_PATH: str = "models/best_model.bin"
 DEFAULT_THRESHOLD_WARNING: float = 0.01
 DEFAULT_THRESHOLD_CRITICAL: float = 0.76
+STATIC_DIR: Path = Path(__file__).resolve().parent.parent / "static"
 
 
 class TelemetryPayload(BaseModel):
@@ -296,6 +299,15 @@ app = FastAPI(
     version="0.1.0",
     lifespan=lifespan,
 )
+
+if STATIC_DIR.is_dir():
+    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+
+@app.get("/", include_in_schema=False)
+async def serve_index() -> FileResponse:
+    """Serves the static editorial UI index page."""
+    return FileResponse(STATIC_DIR / "index.html", media_type="text/html")
 
 
 def _compute_uptime_seconds(fastapi_app: FastAPI) -> float:
