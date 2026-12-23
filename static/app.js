@@ -265,7 +265,8 @@
           status: "UNHEALTHY",
         };
       }
-    } catch (_err) {
+    } catch (err) {
+      console.error("Health check failed:", err);
       state.health = {
         ...state.health,
         status: "OFFLINE",
