@@ -1,14 +1,34 @@
 # FleetReliability-AI
 
 **Predictive Maintenance & Condition-Based Monitoring (CBM) System for Heavy Industrial & Mining Equipment**  
-Machine Learning Zoomcamp - Mid-Term Project
+*Originally built as the Mid-Term Project for Machine Learning Zoomcamp (see the frozen submission at tag [`v1.0-zoomcamp-submission`](../../releases/tag/v1.0-zoomcamp-submission)).*
+
+> [!NOTE]
+> **Portfolio Scope & Design Context:** Because this repository started as a short, single-dataset course project, it deliberately prioritizes statistical rigor (leakage-free CV, probability calibration), physics-informed engineering, stochastic Monte Carlo cost optimization, and a lightweight Render deployment over a heavy production MLOps stack.
 
 [![CI Pipeline](https://github.com/mpueblarivera/fleetreliability-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/mpueblarivera/fleetreliability-ai/actions/workflows/ci.yml)
-[![Render Live Service](https://img.shields.io/badge/Render-Live%20Service-46E3B7?style=flat-square&logo=render&logoColor=white)](https://fleetreliability-ai.onrender.com/docs)
+[![Render Live Service](https://img.shields.io/badge/Render-Live%20Service-46E3B7?style=flat-square&logo=render&logoColor=white)](https://fleetreliability-ai.onrender.com/)
 [![Docker](https://img.shields.io/badge/Docker-python%3A3.11--slim-2496ED?style=flat-square&logo=docker&logoColor=white)](Dockerfile)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?style=flat-square&logo=python&logoColor=white)](pyproject.toml)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fleetreliability-ai.onrender.com/docs)
 [![uv](https://img.shields.io/badge/uv-managed-DE5FE9?style=flat-square&logo=astral&logoColor=white)](uv.lock)
+
+### Quick Start
+
+```bash
+# Option 1: Verify the live Render service directly (no install)
+curl -s https://fleetreliability-ai.onrender.com/health | jq .
+
+# Option 2: Run locally with Docker
+docker compose up --build -d
+open http://localhost:9696/      # Interactive Web UI
+open http://localhost:9696/docs  # Swagger OpenAPI docs
+
+# Option 3: Local Python environment with uv
+uv sync --all-groups
+uv run pytest tests/ -v
+uv run uvicorn src.predict:app --host 0.0.0.0 --port 9696 --reload
+```
 
 ---
 
@@ -81,7 +101,7 @@ pip install jupyter pytest httpx
 
 ## 4. Running the Application & Docker
 
-### Local Execution (once `src/train.py` and `src/predict.py` are implemented)
+### Local Execution
 ```bash
 # Train the model and generate artifacts
 uv run python -m src.train
@@ -248,6 +268,7 @@ Using `src.montecarlo.optimize_dual_thresholds_mc` on the isotonic-calibrated OO
 $$J(\theta_1, \theta_2) = \mathbb{E}[\text{Cost}(\theta_1, \theta_2)] + \lambda_{\text{risk}} \cdot \text{VaR}_{90}(\theta_1, \theta_2), \quad \lambda_{\text{risk}} = 0.15$$
 
 - **Joint 2D Optimal Thresholds:** `θ₁* = 0.0100` (`theta_warning`), `θ₂* = 0.7600` (`theta_critical`)
+- **Boundary & Optimism Caveat:** `θ₁* = 0.0100` lies at the lower edge of the Monte Carlo search grid (`[0.01, ...]`), reflecting the extreme cost asymmetry between a low-cost CBM inspection (`~$350`) and an unplanned critical failure. In addition, the reported `train_dev` CV/OOF threshold-dependent metrics (`F₂-Score` and policy cost) carry mild in-sample optimism because the dual thresholds are optimized on those same OOF predictions; unbiased evaluation is anchored on the locked `test_holdout` set ([Section 7.4](#74-single-final-evaluation-on-locked-holdout-test-2000-rows--artifact-export)).
 - **Analytical Bayes Theoretical Reference:** `θ_Bayes = 0.0158` (`0.015801`)
 
 | Operational Policy (`train_dev`, `N = 8,000`) | `E[Cost]` (USD) | Cost Std (USD) | `P₁₀` Cost (USD) | `P₉₀` VaR (USD) | `P₉₅` Cost (USD) | Objective `J` (USD) | Savings vs. Static `0.50` | Savings vs. Reactive |
@@ -513,12 +534,13 @@ The `pytest` suite (`91` collected tests) enforces contract, physics, calibratio
 
 ## 9. Production Containerization, Cloud Deployment & Shadow Mode Verification
 
-The inference microservice is containerized with a multi-stage `python:3.11-slim` + `uv` [`Dockerfile`](Dockerfile) (running as a non-root user on port `9696`), orchestrated locally via [`docker-compose.yml`](docker-compose.yml), and deployed live on **Render** (`https://fleetreliability-ai.onrender.com`).
+The inference microservice is containerized with a single-stage `python:3.11-slim` + `uv` [`Dockerfile`](Dockerfile) (copying the `uv` binary from `ghcr.io/astral-sh/uv:latest` and running as a non-root user on port `9696`), orchestrated locally via [`docker-compose.yml`](docker-compose.yml), and deployed live on **Render** (`https://fleetreliability-ai.onrender.com`).
 
 ### 9.1 Public Cloud Endpoints (Render)
 
 | Endpoint | Method | Purpose | Public URL |
 | :--- | :---: | :--- | :--- |
+| **Interactive Web UI** | `GET` | Browser-based telemetry scoring & CBM console | https://fleetreliability-ai.onrender.com/ |
 | **Swagger UI** | `GET` | Interactive OpenAPI documentation | https://fleetreliability-ai.onrender.com/docs |
 | **ReDoc** | `GET` | Alternative API reference | https://fleetreliability-ai.onrender.com/redoc |
 | **Healthcheck** | `GET` | Liveness, model status, version & calibrated thresholds | https://fleetreliability-ai.onrender.com/health |

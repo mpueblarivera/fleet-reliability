@@ -262,3 +262,18 @@ def test_openapi_documentation_endpoints(client: TestClient, endpoint: str) -> N
     """Verifies Swagger UI (/docs) and ReDoc (/redoc) respond with HTTP 200 OK."""
     response = client.get(endpoint)
     assert response.status_code == 200
+
+
+def test_web_ui_root_served(client: TestClient) -> None:
+    """Verifies GET / serves the Web UI HTML page containing FleetReliability-AI."""
+    response = client.get("/")
+    assert response.status_code == 200
+    assert "text/html" in response.headers.get("content-type", "")
+    assert "FleetReliability-AI" in response.text
+
+
+@pytest.mark.parametrize("asset_path", ["/static/styles.css", "/static/app.js"])
+def test_web_ui_static_assets_served(client: TestClient, asset_path: str) -> None:
+    """Verifies Web UI static assets respond with HTTP 200 OK."""
+    response = client.get(asset_path)
+    assert response.status_code == 200
