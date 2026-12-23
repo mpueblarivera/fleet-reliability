@@ -250,7 +250,7 @@
 
   async function hydrateHealth() {
     try {
-      const res = await fetch("/health");
+      const res = await fetch("/api/status");
       const data = await res.json();
       if (res.ok && data.status === "HEALTHY") {
         state.health = {

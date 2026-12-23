@@ -323,6 +323,11 @@ def _compute_uptime_seconds(fastapi_app: FastAPI) -> float:
     response_model=HealthResponse,
     summary="Service health and model readiness check",
 )
+@app.get(
+    "/api/status",
+    response_model=HealthResponse,
+    summary="Service readiness alias for browser UI (avoids ad-blocker rules on /health)",
+)
 async def health_check(request: Request) -> HealthResponse | JSONResponse:
     """Returns service health status, loaded model metadata, and uptime.
 
