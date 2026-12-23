@@ -431,20 +431,26 @@
   }
 
   const themeToggleBtn = document.getElementById("theme-toggle");
-  const themeLabelEl = document.getElementById("theme-label");
+
+  function updateThemeAria() {
+    if (!themeToggleBtn) return;
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    const label =
+      state.lang === "es"
+        ? isDark
+          ? "Cambiar a modo claro"
+          : "Cambiar a modo oscuro"
+        : isDark
+          ? "Switch to light mode"
+          : "Switch to dark mode";
+    themeToggleBtn.setAttribute("aria-label", label);
+    themeToggleBtn.setAttribute("title", label);
+  }
 
   function applyTheme(theme) {
     const resolved = theme === "dark" ? "dark" : "light";
     document.documentElement.setAttribute("data-theme", resolved);
-    if (themeLabelEl) {
-      themeLabelEl.textContent = resolved === "dark" ? "LIGHT" : "DARK";
-    }
-    if (themeToggleBtn) {
-      themeToggleBtn.setAttribute(
-        "aria-label",
-        resolved === "dark" ? "Switch to light mode" : "Switch to dark mode"
-      );
-    }
+    updateThemeAria();
     try {
       window.localStorage.setItem("fr_theme", resolved);
     } catch (_err) {
@@ -473,6 +479,7 @@
   els.langToggle.addEventListener("click", () => {
     state.lang = state.lang === "en" ? "es" : "en";
     applyTranslations();
+    updateThemeAria();
   });
 
   els.presetButtons.forEach((btn) => {
