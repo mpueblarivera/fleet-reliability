@@ -430,6 +430,46 @@
     }
   }
 
+  const themeToggleBtn = document.getElementById("theme-toggle");
+  const themeLabelEl = document.getElementById("theme-label");
+
+  function applyTheme(theme) {
+    const resolved = theme === "dark" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", resolved);
+    if (themeLabelEl) {
+      themeLabelEl.textContent = resolved === "dark" ? "LIGHT" : "DARK";
+    }
+    if (themeToggleBtn) {
+      themeToggleBtn.setAttribute(
+        "aria-label",
+        resolved === "dark" ? "Switch to light mode" : "Switch to dark mode"
+      );
+    }
+    try {
+      window.localStorage.setItem("fr_theme", resolved);
+    } catch (_err) {
+      // Ignore storage errors in restricted browsing contexts.
+    }
+  }
+
+  let initialTheme = "light";
+  try {
+    const savedTheme = window.localStorage.getItem("fr_theme");
+    if (savedTheme === "dark" || savedTheme === "light") {
+      initialTheme = savedTheme;
+    }
+  } catch (_err) {
+    initialTheme = "light";
+  }
+  applyTheme(initialTheme);
+
+  if (themeToggleBtn) {
+    themeToggleBtn.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme");
+      applyTheme(current === "dark" ? "light" : "dark");
+    });
+  }
+
   els.langToggle.addEventListener("click", () => {
     state.lang = state.lang === "en" ? "es" : "en";
     applyTranslations();

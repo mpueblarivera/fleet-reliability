@@ -23,6 +23,60 @@
   --max-width: 1200px;
 }
 
+/* Ingeniería Editorial — Dark Mode Design Tokens */
+[data-theme="dark"] {
+  --bg: #031427;
+  --surface: #031427;
+  --surface-low: #0B1C30;
+  --surface-muted: #102034;
+  --border: #45474C;
+  --outline: #8F9097;
+  --text-muted: #C5C6CD;
+  --ink: #BCC7DE;
+  --ink-deep: #F1F5F9;
+  --accent: #F97316;
+  --accent-aa: #FFB690;
+  --accent-tint: #2A160B;
+  --error: #FFB4AB;
+}
+
+[data-theme="dark"] .btn-primary {
+  background-color: var(--accent);
+  color: #0F172A;
+  border-color: var(--accent);
+}
+
+[data-theme="dark"] .btn-primary:hover {
+  background-color: #EA580C;
+  border-color: #EA580C;
+}
+
+[data-theme="dark"] .btn-primary:disabled {
+  opacity: 0.6;
+}
+
+.theme-toggle {
+  min-height: 44px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: var(--surface-low);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+}
+
+.theme-toggle:hover {
+  background-color: var(--surface-muted);
+  border-color: var(--outline);
+}
+
 *,
 *::before,
 *::after {
