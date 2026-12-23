@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FleetReliability-AI — Condition-Based Monitoring</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Fira+Sans:wght@400;600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="utility-bar">
+    <div class="utility-bar__inner">
+      <div class="utility-bar__brand">
+        <span class="wordmark">FleetReliability-AI</span>
+        <span class="divider-dot" aria-hidden="true"></span>
+        <div id="health-indicator" class="health-status health-status--loading" role="status" aria-live="polite">
+          <span class="health-dot" aria-hidden="true"></span>
+          <span id="health-text" class="mono-label">CHECKING /health</span>
+        </div>
+      </div>
+
+      <nav class="utility-bar__actions" aria-label="Utility navigation">
+        <span id="health-meta" class="health-meta mono-label" hidden></span>
+        <a href="/docs" class="util-link" target="_blank" rel="noopener noreferrer" data-i18n="nav_docs">API Docs</a>
+        <a href="https://github.com/mpueblarivera/fleetreliability-ai" class="util-link" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <button id="lang-toggle" type="button" class="lang-toggle" aria-label="Toggle language">
+          <span class="lang-option lang-option--active" data-lang="en">EN</span>
+          <span class="lang-sep" aria-hidden="true">|</span>
+          <span class="lang-option" data-lang="es">ES</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Rail: Control Panel -->
+    <section class="control-rail" aria-labelledby="control-heading">
+      <div class="panel-header">
+        <h1 id="control-heading" class="panel-title" data-i18n="control_title">Telemetry Input</h1>
+        <p class="panel-subtitle" data-i18n="control_subtitle">Sensor parameters for real-time failure risk inference.</p>
+      </div>
+
+      <div class="presets-block">
+        <span class="section-kicker" data-i18n="presets_label">Verified regimes</span>
+        <div class="presets-list" role="group" aria-label="Telemetry presets">
+          <button type="button" class="preset-btn" data-preset="normal">
+            <span class="preset-btn__name" data-i18n="preset_normal">Normal</span>
+            <span class="preset-btn__code">PUMP-NORMAL-01</span>
+          </button>
+          <button type="button" class="preset-btn" data-preset="inspection">
+            <span class="preset-btn__name" data-i18n="preset_inspection">Inspection / HDF Risk</span>
+            <span class="preset-btn__code">PUMP-INSPECT-02</span>
+          </button>
+          <button type="button" class="preset-btn" data-preset="critical">
+            <span class="preset-btn__name" data-i18n="preset_critical">Critical / OSF Risk</span>
+            <span class="preset-btn__code">MILL-SAG-CRITICAL</span>
+          </button>
+        </div>
+      </div>
+
+      <form id="telemetry-form" class="telemetry-form" novalidate>
+        <div class="field">
+          <label for="machine_id" class="field__label" data-i18n="label_machine_id">Machine ID</label>
+          <input
+            type="text"
+            id="machine_id"
+            name="machine_id"
+            class="field__input field__input--mono"
+            minlength="1"
+            maxlength="64"
+            required
+            autocomplete="off"
+            value="PUMP-NORMAL-01"
+          >
+          <span class="field__hint" data-i18n="hint_machine_id">1 to 64 characters. Asset identifier on site.</span>
+        </div>
+
+        <div class="field">
+          <span class="field__label" id="machine-type-label" data-i18n="label_machine_type">Machine type</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="machine-type-label">
+            <label class="segmented__option">
+              <input type="radio" name="machine_type" value="L">
+              <span>L</span>
+            </label>
+            <label class="segmented__option">
+              <input type="radio" name="machine_type" value="M" checked>
+              <span>M</span>
+            </label>
+            <label class="segmented__option">
+              <input type="radio" name="machine_type" value="H">
+              <span>H</span>
+            </label>
+          </div>
+          <span class="field__hint" data-i18n="hint_machine_type">Quality / criticality tier: L (Low), M (Medium), H (High).</span>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="air_temperature_k" class="field__label" data-i18n="label_air_temp">Air temperature (K)</label>
+            <input
+              type="number"
+              id="air_temperature_k"
+              name="air_temperature_k"
+              class="field__input field__input--mono"
+              min="250"
+              max="350"
+              step="0.1"
+              required
+              value="298.1"
+            >
+            <span class="field__hint">250.0 – 350.0 K</span>
+          </div>
+
+          <div class="field">
+            <label for="process_temperature_k" class="field__label" data-i18n="label_process_temp">Process temperature (K)</label>
+            <input
+              type="number"
+              id="process_temperature_k"
+              name="process_temperature_k"
+              class="field__input field__input--mono"
+              min="250"
+              max="380"
+              step="0.1"
+              required
+              value="308.6"
+            >
+            <span class="field__hint">250.0 – 380.0 K</span>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="rotational_speed_rpm" class="field__label" data-i18n="label_rpm">Rotational speed (RPM)</label>
+            <input
+              type="number"
+              id="rotational_speed_rpm"
+              name="rotational_speed_rpm"
+              class="field__input field__input--mono"
+              min="500"
+              max="3500"
+              step="1"
+              required
+              value="1551"
+            >
+            <span class="field__hint">500 – 3500 RPM</span>
+          </div>
+
+          <div class="field">
+            <label for="torque_nm" class="field__label" data-i18n="label_torque">Torque (Nm)</label>
+            <input
+              type="number"
+              id="torque_nm"
+              name="torque_nm"
+              class="field__input field__input--mono"
+              min="0"
+              max="200"
+              step="0.1"
+              required
+              value="42.8"
+            >
+            <span class="field__hint">0.0 – 200.0 Nm</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="tool_wear_min" class="field__label" data-i18n="label_tool_wear">Tool wear (min)</label>
+          <input
+            type="number"
+            id="tool_wear_min"
+            name="tool_wear_min"
+            class="field__input field__input--mono"
+            min="0"
+            max="400"
+            step="1"
+            required
+            value="10"
+          >
+          <span class="field__hint">0 – 400 min</span>
+        </div>
+
+        <div id="error-box" class="error-box" role="alert" hidden>
+          <span class="error-box__title" id="error-title"></span>
+          <p class="error-box__detail" id="error-detail"></p>
+        </div>
+
+        <button id="submit-btn" type="submit" class="btn-primary">
+          <span id="submit-label" data-i18n="submit_btn">Evaluate risk</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- Right Canvas: Assessment Output -->
+    <section class="assessment-canvas" aria-labelledby="assessment-heading">
+      <div class="panel-header panel-header--canvas">
+        <h2 id="assessment-heading" class="panel-title" data-i18n="output_title">Condition Assessment</h2>
+        <p class="panel-subtitle" data-i18n="output_subtitle">Calibrated failure probability, decision thresholds, and derived physical diagnostics.</p>
+      </div>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="empty-state">
+        <div class="empty-state__rule" aria-hidden="true"></div>
+        <h3 class="empty-state__heading" data-i18n="empty_heading">Awaiting telemetry submission</h3>
+        <p class="empty-state__body" data-i18n="empty_body">Submit asset sensor parameters or select a verified regime on the left rail to run POST /predict and inspect the operational assessment.</p>
+        <ul class="empty-state__list">
+          <li data-i18n="empty_item_1">Operational status badge, criticality level, model version, and UTC timestamp</li>
+          <li data-i18n="empty_item_2">Calibrated failure risk score plotted against active warning and critical thresholds</li>
+          <li data-i18n="empty_item_3">Prescriptive Condition-Based Maintenance (CBM) directive</li>
+          <li data-i18n="empty_item_4">Derived physics ledger (power, thermal delta, strain index, heat stress ratio)</li>
+        </ul>
+      </div>
+
+      <!-- Result Panel -->
+      <div id="result-panel" class="result-panel" hidden>
+        <div class="status-strip">
+          <div class="status-strip__primary">
+            <span id="res-status-badge" class="status-badge"></span>
+            <span id="res-status-label" class="status-label-text"></span>
+          </div>
+          <dl class="status-meta">
+            <div class="status-meta__item">
+              <dt data-i18n="meta_machine">Asset</dt>
+              <dd id="res-machine-id" class="mono-val"></dd>
+            </div>
+            <div class="status-meta__item">
+              <dt data-i18n="meta_criticality">Criticality</dt>
+              <dd id="res-criticality" class="mono-val"></dd>
+            </div>
+            <div class="status-meta__item">
+              <dt data-i18n="meta_version">Model</dt>
+              <dd id="res-model-version" class="mono-val"></dd>
+            </div>
+            <div class="status-meta__item">
+              <dt data-i18n="meta_timestamp">UTC Timestamp</dt>
+              <dd id="res-timestamp" class="mono-val"></dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="kpi-gauge-block">
+          <div class="kpi-readout">
+            <span class="kpi-readout__label" data-i18n="kpi_label">Calibrated failure risk score</span>
+            <span id="res-score" class="kpi-readout__value">0.0000</span>
+          </div>
+
+          <div class="gauge-wrap">
+            <div class="gauge-track" role="img" id="gauge-track" aria-label="Failure risk score gauge">
+              <div id="gauge-fill" class="gauge-fill"></div>
+              <div id="gauge-thresh-warn" class="gauge-threshold gauge-threshold--warn">
+                <span id="gauge-warn-label" class="gauge-threshold__tag"></span>
+              </div>
+              <div id="gauge-thresh-crit" class="gauge-threshold gauge-threshold--crit">
+                <span id="gauge-crit-label" class="gauge-threshold__tag"></span>
+              </div>
+              <div id="gauge-marker" class="gauge-marker"></div>
+            </div>
+            <div class="gauge-axis">
+              <span>0.00</span>
+              <span>0.25</span>
+              <span>0.50</span>
+              <span>0.75</span>
+              <span>1.00</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="directive-block" id="directive-block">
+          <span class="section-kicker" data-i18n="directive_label">Recommended CBM action</span>
+          <p id="res-action" class="directive-text"></p>
+        </div>
+
+        <div class="ledger-block">
+          <div class="ledger-block__header">
+            <span class="section-kicker" data-i18n="physics_label">Derived physics ledger</span>
+          </div>
+          <div class="table-scroll">
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th data-i18n="th_variable">Variable</th>
+                  <th data-i18n="th_limit">Reference limit</th>
+                  <th class="num" data-i18n="th_value">Value</th>
+                  <th data-i18n="th_unit">Unit</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <span class="var-name" data-i18n="var_power">Mechanical power</span>
+                    <span class="var-code">mechanical_power_kw</span>
+                  </td>
+                  <td class="mono-muted" data-i18n="lim_power">PWF range: 3.5 – 9.0</td>
+                  <td id="phys-power" class="num mono-val">—</td>
+                  <td class="mono-muted">kW</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="var-name" data-i18n="var_temp_diff">Temperature difference</span>
+                    <span class="var-code">temperature_difference_k</span>
+                  </td>
+                  <td class="mono-muted" data-i18n="lim_temp_diff">HDF limit: ≥ 8.6</td>
+                  <td id="phys-temp-diff" class="num mono-val">—</td>
+                  <td class="mono-muted">K</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="var-name" data-i18n="var_strain">Strain index</span>
+                    <span class="var-code">strain_index_min_nm</span>
+                  </td>
+                  <td class="mono-muted" data-i18n="lim_strain">OSF: L:11k / M:12k / H:13k</td>
+                  <td id="phys-strain" class="num mono-val">—</td>
+                  <td class="mono-muted">min·Nm</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="var-name" data-i18n="var_heat">Heat stress ratio</span>
+                    <span class="var-code">heat_stress_ratio</span>
+                  </td>
+                  <td class="mono-muted" data-i18n="lim_heat">Speed-normalized</td>
+                  <td id="phys-heat" class="num mono-val">—</td>
+                  <td class="mono-muted">K/RPM</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
