@@ -1,4 +1,4 @@
-"""Integration tests for the FleetReliability-AI FastAPI REST service."""
+"""Integration tests for the FleetReliability FastAPI REST service."""
 
 from collections.abc import Iterator
 from pathlib import Path
@@ -265,11 +265,11 @@ def test_openapi_documentation_endpoints(client: TestClient, endpoint: str) -> N
 
 
 def test_web_ui_root_served(client: TestClient) -> None:
-    """Verifies GET / serves the Web UI HTML page containing FleetReliability-AI."""
+    """Verifies GET / serves the Web UI HTML page containing FleetReliability."""
     response = client.get("/")
     assert response.status_code == 200
     assert "text/html" in response.headers.get("content-type", "")
-    assert "FleetReliability-AI" in response.text
+    assert "FleetReliability" in response.text
 
 
 @pytest.mark.parametrize("asset_path", ["/static/styles.css", "/static/app.js"])

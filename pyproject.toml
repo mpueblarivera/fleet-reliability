@@ -1,5 +1,5 @@
 [project]
-name = "fleetreliability-ai"
+name = "fleet-reliability"
 version = "0.1.0"
 description = "Predictive Maintenance & Condition-Based Monitoring (CBM) System with Multi-Threshold Operational Risk Scoring and Monte Carlo Cost Optimization"
 readme = "README.md"

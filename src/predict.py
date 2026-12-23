@@ -1,4 +1,4 @@
-"""FastAPI Inference Microservice for FleetReliability-AI.
+"""FastAPI Inference Microservice for FleetReliability.
 
 Exposes REST endpoints for health monitoring (``GET /health``) and real-time
 predictive maintenance inference (``POST /predict``) backed by the calibrated
@@ -294,7 +294,7 @@ async def lifespan(fastapi_app: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(
-    title="FleetReliability-AI: Predictive Maintenance API",
+    title="FleetReliability: Predictive Maintenance API",
     description="Condition-Based Monitoring (CBM) and failure risk inference web service.",
     version="0.1.0",
     lifespan=lifespan,

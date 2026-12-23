@@ -1,4 +1,4 @@
-# FleetReliability-AI
+# FleetReliability
 
 **Predictive Maintenance & Condition-Based Monitoring (CBM) System for Heavy Industrial & Mining Equipment**  
 *Originally built as the Mid-Term Project for Machine Learning Zoomcamp (see the frozen submission at tag [`v1.0-zoomcamp-submission`](../../releases/tag/v1.0-zoomcamp-submission)).*
@@ -6,7 +6,7 @@
 > [!NOTE]
 > **Portfolio Scope & Design Context:** Because this repository started as a short, single-dataset course project, it deliberately prioritizes statistical rigor (leakage-free CV, probability calibration), physics-informed engineering, stochastic Monte Carlo cost optimization, and a lightweight Render deployment over a heavy production MLOps stack.
 
-[![CI Pipeline](https://github.com/mpueblarivera/fleetreliability-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/mpueblarivera/fleetreliability-ai/actions/workflows/ci.yml)
+[![CI Pipeline](https://github.com/mpueblarivera/fleet-reliability/actions/workflows/ci.yml/badge.svg)](https://github.com/mpueblarivera/fleet-reliability/actions/workflows/ci.yml)
 [![Render Live Service](https://img.shields.io/badge/Render-Live%20Service-46E3B7?style=flat-square&logo=render&logoColor=white)](https://fleetreliability-ai.onrender.com/)
 [![Docker](https://img.shields.io/badge/Docker-python%3A3.11--slim-2496ED?style=flat-square&logo=docker&logoColor=white)](Dockerfile)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?style=flat-square&logo=python&logoColor=white)](pyproject.toml)
@@ -36,7 +36,7 @@ uv run uvicorn src.predict:app --host 0.0.0.0 --port 9696 --reload
 
 Unplanned downtime in critical mining and industrial machinery (e.g., SAG mill pumps, crushers, haulage systems) leads to severe operational bottlenecks and financial losses exceeding tens of thousands of dollars per hour. However, relying on naive binary classification models (`0` vs `1` at an arbitrary `0.5` threshold) is operationally unfeasible in production environments, as false alarms can trigger costly, unnecessary shutdowns.
 
-**FleetReliability-AI** bridges the gap between statistical machine learning and real-world Asset Management (RCM / CBM):
+**FleetReliability** bridges the gap between statistical machine learning and real-world Asset Management (RCM / CBM):
 - **Physics-Informed Feature Engineering:** Incorporates thermodynamic and mechanical domain laws (mechanical power $P_{\text{mech}}$, thermal dissipation gradients $\Delta T$, and cumulative overstrain indices) derived from real-time sensor telemetry.
 - **Stochastic Cost Optimization (Monte Carlo Simulation):** Replaces static threshold rules with a Monte Carlo simulation of uncertain repair times ($\text{MTTR} \sim \text{LogNormal}$), asset criticality tiers ($L, M, H$), and non-destructive inspection costs ($C_{\text{FP}} \sim \text{Normal}$), minimizing both Expected Operational Loss and tail risk ($P_{90}$ Value-at-Risk).
 - **Multi-Threshold Operational Action Policy:** Exposes a calibrated continuous risk score via a **FastAPI** microservice that maps predictions into actionable maintenance tiers:
@@ -49,7 +49,7 @@ Unplanned downtime in critical mining and industrial machinery (e.g., SAG mill p
 ## 2. Project Structure
 
 ```text
-fleetreliability-ai/
+fleet-reliability/
 ├── .github/workflows/       # Automated CI pipeline with astral-sh/setup-uv
 ├── data/
 │   ├── raw/                 # Original UCI AI4I 2020 dataset
@@ -77,8 +77,8 @@ This project uses **Python 3.11** and **Astral `uv`** for lightning-fast, determ
 ### Option A: Using `uv` (Recommended — 10x to 100x Faster)
 ```bash
 # 1. Clone the repository
-git clone https://github.com/mpueblarivera/fleetreliability-ai.git
-cd fleetreliability-ai
+git clone https://github.com/mpueblarivera/fleet-reliability.git
+cd fleet-reliability
 
 # 2. Sync all dependencies and create the .venv automatically
 uv sync --all-groups
@@ -116,8 +116,8 @@ uv run uvicorn src.predict:app --host 0.0.0.0 --port 9696 --reload
 docker compose up --build -d
 
 # Or using standard Docker CLI
-docker build -t fleetreliability-ai .
-docker run -it --rm -p 9696:9696 fleetreliability-ai
+docker build -t fleet-reliability .
+docker run -it --rm -p 9696:9696 fleet-reliability
 ```
 
 Interactive Swagger UI documentation will be available at:

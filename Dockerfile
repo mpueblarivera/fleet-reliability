@@ -1,5 +1,5 @@
 # ==============================================================================
-# FleetReliability-AI — Production Dockerfile (Powered by Astral uv)
+# FleetReliability — Production Dockerfile (Powered by Astral uv)
 # ==============================================================================
 FROM python:3.11-slim
 

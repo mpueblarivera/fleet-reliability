@@ -44,5 +44,5 @@ jobs:
 
       - name: Build Docker image and verify non-root user
         run: |
-          docker build -t fleetreliability-ai:ci .
-          docker inspect --format='{{.Config.User}}' fleetreliability-ai:ci | grep -qx 'appuser'
+          docker build -t fleet-reliability:ci .
+          docker inspect --format='{{.Config.User}}' fleet-reliability:ci | grep -qx 'appuser'
